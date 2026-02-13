@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday! 🎂</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'Iansui';
+            src: url('https://cdn.jsdelivr.net/gh/maboroshi-visual/Iansui@main/fonts/webfont/Iansui-Regular.woff2') format('woff2');
+        }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: #121212;
+            font-family: "Noto Serif TC", serif;
+            color: #e0e0e0;
+            overflow-x: hidden;
+            height: 100vh;
+        }
+
+        #password-layer {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #1e1e1e 0%, #121212 100%);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 10000; transition: opacity 1s ease, visibility 1s;
+        }
+        .password-box {
+            background: rgba(30, 30, 30, 0.8); padding: 50px; border-radius: 20px;
+            backdrop-filter: blur(15px); border: 1px solid #333; text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+        .password-box h2 { color: #d4a5a5; font-weight: 300; margin-bottom: 30px; font-size: 22px; letter-spacing: 2px; }
+        .input-pw {
+            background: transparent; padding: 12px; border: none; border-bottom: 1px solid #555;
+            outline: none; font-size: 24px; color: #fff; width: 180px; text-align: center;
+            letter-spacing: 10px; transition: 0.4s;
+        }
+        .input-pw:focus { border-bottom-color: #d4a5a5; }
+        .btn-enter {
+            margin-top: 35px; padding: 10px 40px; border: 1px solid #d4a5a5;
+            background: transparent; color: #d4a5a5; border-radius: 30px; cursor: pointer; transition: 0.3s;
+        }
+        .btn-enter:hover { background: #d4a5a5; color: #121212; }
+        .error-text { color: #ff4d4d; font-size: 13px; margin-top: 15px; min-height: 20px; }
+
+        #main-content { 
+            display: none; opacity: 0; transition: opacity 2s ease; 
+            max-width: 800px; margin: 0 auto; padding-bottom: 80px; 
+        }
+
+        .header-section { height: 90vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+        .header-section h2 { font-size: 2.8em; color: #d4a5a5; margin-bottom: 10px; }
+        .scroll-hint { margin-top: 40px; animation: bounce 2s infinite; font-size: 24px; color: #d4a5a5; }
+
+        .story-block {
+            margin: 80px 20px; opacity: 0; transform: translateY(40px); transition: all 0.8s ease;
+            background: #1e1e1e; padding: 25px; border-radius: 12px; border: 1px solid #333;
+        }
+        .story-block.visible { opacity: 1; transform: translateY(0); }
+        .story-title { color: #d4a5a5; font-weight: 600; font-size: 1.3em; margin-bottom: 18px; border-left: 5px solid #d4a5a5; padding-left: 12px;}
+        .story-text { 
+            line-height: 2.2; color: #bbb; font-size: 1.1em; margin-bottom: 25px; 
+            font-family: 'Iansui', "Noto Serif TC", serif; /* 套用手寫體 */
+        }
+
+        .img-container { display: flex; gap: 12px; }
+        .img-container img { width: 100%; border-radius: 6px; object-fit: cover; height: 280px; filter: brightness(0.9); }
+        .single-img img { height: auto; max-height: 450px; }
+
+        .grid-gallery {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px; padding: 25px; background: rgba(30, 30, 30, 0.5); margin: 80px 20px; border-radius: 12px;
+        }
+        .grid-gallery img { width: 100%; height: 160px; object-fit: cover; border-radius: 6px; filter: brightness(0.8); transition: 0.4s; }
+
+        .letter-container {
+            margin: 80px 25px; padding: 50px 40px; 
+            background: #1a1a1a; border: 1px solid #444; border-radius: 8px;
+            box-shadow: 10px 10px 30px rgba(0,0,0,0.5); border-left: 3px solid #d4a5a5;
+        }
+        #typewriter-text { 
+            white-space: pre-wrap; line-height: 2.5; color: #eee; font-size: 1.25em; 
+            font-family: 'Iansui', "Noto Serif TC", serif; letter-spacing: 1.5px;
+        }
+        .cursor { display: inline-block; width: 2px; height: 1.2em; background: #d4a5a5; animation: blink 0.8s infinite; }
+
+        @keyframes bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(10px);} }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        @media (max-width: 600px) {
+            .header-section h2 { font-size: 2em; }
+            .img-container { flex-direction: column; }
+            .grid-gallery { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="password-layer">
+        <div class="password-box">
+            <h2>✦ 解鎖專屬記憶 ✦</h2>
+            <input type="password" id="pw-input" class="input-pw" placeholder="••••" maxlength="4">
+            <p id="error-msg" class="error-text"></p>
+            <button class="btn-enter" onclick="unlock()">ENTER</button>
+            <p style="margin-top:20px; font-size:12px; color:#666;">💡 提示：你的特別日子 (4位數)</p>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <div class="header-section">
+            <div style="font-size: 50px;">🎂</div>
+            <h2>Happy Birthday</h2>
+            <p style="color:#d4a5a5; font-weight:600;">TO: 吳元凱</p>
+            <p style="font-size: 0.9em; margin-top:10px; color:#999;">生活點點滴滴</p>
+            <div class="scroll-hint">↓</div>
+        </div>
+
+        <div class="story-block">
+            <div class="story-title">#01 開始</div>
+            <div class="story-text">還記得這兩張照片嗎？去年八月季後賽的時候，我們才真正開始熟起來。現在回頭看，很高興那時候能認識你。</div>
+            <div class="img-container">
+                <img src="aug1.jpg"><img src="aug2.jpg">
+            </div>
+        </div>
+
+        <div class="story-block">
+            <div class="story-title">#02 辯論社時光</div>
+            <div class="story-text">謝謝你特地來幫我們拍幹介照！真的非常感謝你能來幫忙（雖然拍照技巧還是得再學學 XD）。</div>
+            <div class="img-container">
+                <img src="debate1.jpg"><img src="debate2.jpg">
+            </div>
+        </div>
+
+        <div class="story-block">
+            <div class="story-title">#03 民雄大士爺季</div>
+            <div class="story-text">這對我來說是很特別的一次。因為這是我第一次跟家人以外的人一起逛大士爺季。雖然我忘了帶錢包...💦 但真的很謝謝你那時候沒有不耐煩，還陪我慢慢等買車票！最後還陪我搭火車回去，人真的超好。</div>
+            <div class="img-container single-img">
+                <img src="night.jpg">
+            </div>
+        </div>
+
+        <div class="story-block">
+            <div class="story-title">#04 交流活動</div>
+            <div class="story-text">一起參加錦和、竹崎交流活動的日子。雖然行程很滿，但因為有認識的人在身邊，好像就沒那麼累了。</div>
+            <div class="img-container">
+                <img src="school1.jpg"><img src="school2.jpg">
+            </div>
+        </div>
+
+        <div class="story-block">
+            <div class="story-title">#05 中秋烤肉</div>
+            <div class="story-text">第一次揪同學到我家烤肉，真的覺得蠻開心的！雖然我那時候腸胃炎不太舒服...今年一定要再揪一次補回來！</div>
+            <div class="img-container">
+                <img src="bbq1.jpg"><img src="bbq2.jpg">
+            </div>
+        </div>
+
+        <div class="story-block">
+            <div class="story-title">#06 我的生日</div>
+            <div class="story-text">謝謝你們一起幫我過生日。那段時間我正忙著辯論比賽，真的沒想到會收到慶生驚喜。還有萬聖節的糖果，謝謝你記得！</div>
+            <div class="img-container">
+                <img src="mybday1.jpg"><img src="mybday2.jpg">
+            </div>
+        </div>
+
+        <div class="story-block">
+            <div class="story-title">#07 傳說中的女僕裝</div>
+            <div class="story-text">這張絕對要放上來！！！真的沒想到會看到你穿女僕裝，超好笑，而且你也蠻配合的，必須珍藏 😂。</div>
+            <div class="img-container single-img">
+                <img src="maid.jpg">
+            </div>
+        </div>
+
+        <div class="story-block">
+            <div class="story-title">#08 Kickoff Party</div>
+            <div class="story-text">沒想過的畫面，竟然會有一群人在我家開 Party，對我來說又是一次很特別的體驗。</div>
+            <div class="img-container">
+                <img src="party1.jpg"><img src="party2.jpg">
+            </div>
+        </div>
+
+        <div style="text-align:center; margin-top:50px; color:#d4a5a5; font-size:1.2em;">✨ Moments ✨</div>
+        <div class="grid-gallery">
+            <img src="g1.jpg"><img src="g2.jpg"><img src="g3.jpg"><img src="g4.jpg"><img src="g5.jpg">
+            <img src="g6.jpg"><img src="g7.jpg"><img src="g8.jpg"><img src="g9.jpg"><img src="g10.jpg">
+            <img src="g11.jpg"><img src="g12.jpg">
+        </div>
+
+        <div class="story-block">
+            <div class="story-title">#10 Happy Birthday</div>
+            <div class="story-text">最後，輪到你的生日了。雖然提前幫你慶生了，但還是要再說一次：生日快樂！</div>
+            <div class="img-container single-img">
+                <img src="final.jpg">
+            </div>
+        </div>
+
+        <div class="letter-container">
+            <div id="typewriter-text"></div><span class="cursor"></span>
+        </div>
+        
+        <p style="text-align:center; color:#444; font-size:12px; margin-top:50px;">Best Wishes for You.</p>
+    </div>
+
+    <script>
+        // 解鎖功能
+        function unlock() {
+            const input = document.getElementById('pw-input').value;
+            const error = document.getElementById('error-msg');
+            const layer = document.getElementById('password-layer');
+            const content = document.getElementById('main-content');
+
+            if (input === "0215") {
+                error.textContent = "Access Granted...";
+                error.style.color = "#d4a5a5";
+                
+                // 動畫轉場
+                layer.style.opacity = "0";
+                setTimeout(() => {
+                    layer.style.display = "none";
+                    content.style.display = "block";
+                    document.body.style.overflow = "auto"; // 恢復捲動
+                    document.body.style.height = "auto";
+                    setTimeout(() => {
+                        content.style.opacity = "1";
+                        initScroll();
+                        observeLetter();
+                    }, 100);
+                }, 1000);
+            } else {
+                error.textContent = "密碼錯誤，請再試一次";
+                document.getElementById('pw-input').value = "";
+            }
+        }
+
+        // 監聽 Enter 鍵
+        document.getElementById('pw-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') unlock();
+        });
+
+        // 捲動顯示動畫
+        function initScroll() {
+            const blocks = document.querySelectorAll('.story-block, .grid-gallery');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('visible');
+                });
+            }, { threshold: 0.1 });
+            blocks.forEach(b => observer.observe(b));
+        }
+
+        // 打字機信件內容
+        const letterText = `To: 吳元凱
+
+生日快樂！🎉
+
+整理這些照片的時候，才發現這半年來我們經歷了好多事情。
+從一開始不太熟，到後來一起逛大士爺季，再到各種活動。
+
+謝謝你總是那麼有耐心地陪伴，也謝謝你帶給我這麼多快樂的回憶。
+能認識你真的很開心。
+
+希望新的一歲，你每天都能開開心心，所有的願望都能實現！
+
+By 陳汶玗`;
+
+        function observeLetter() {
+            const letter = document.querySelector('.letter-container');
+            const obs = new IntersectionObserver((e) => {
+                if(e[0].isIntersecting) {
+                    typeWriter();
+                    obs.disconnect();
+                }
+            }, { threshold: 0.3 });
+            obs.observe(letter);
+        }
+
+        function typeWriter() {
+            const el = document.getElementById('typewriter-text');
+            const cursor = document.querySelector('.cursor');
+            let i = 0;
+            function type() {
+                if (i < letterText.length) {
+                    el.textContent += letterText.charAt(i);
+                    i++;
+                    setTimeout(type, 80);
+                } else {
+                    cursor.style.display = 'none';
+                }
+            }
+            type();
+        }
+    </script>
+</body>
+</html>
